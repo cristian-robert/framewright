@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "framewright": { "command": "./.venv/bin/framewright", "args": ["mcp"] }
+  }
+}

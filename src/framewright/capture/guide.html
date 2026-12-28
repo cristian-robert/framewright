@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<style>
+  :root { --mark: {{color}}; --ink: #16181d; --soft: #5b616e; --paper: #f4f5f7; --card: #fff; --line: #d9dce2 }
+  @media (prefers-color-scheme: dark) { :root { --ink: #eceef2; --soft: #a3a9b6; --paper: #14161a; --card: #1d2026; --line: #343943 } }
+  * { box-sizing: border-box }
+  html, body { height: 100% }
+  body { margin: 0; display: flex; flex-direction: column; background: var(--paper); color: var(--ink); font: 17px/1.45 system-ui, sans-serif }
+  header { padding: 18px 20px 0; text-align: center }
+  h1 { margin: 0; font-size: 1.15rem; font-weight: 650; text-wrap: balance }
+  main { flex: 1; min-height: 0; margin: 16px 20px; container-type: size; display: grid; place-items: center }
+  figure { position: relative; margin: 0; width: min(100cqw, 100cqh * {{w}} / {{h}}); aspect-ratio: {{w}} / {{h}}; border-radius: 14px; overflow: hidden; background: var(--card); box-shadow: 0 1px 2px #0002, 0 12px 40px #0002 }
+  figure img { display: block; width: 100%; height: 100% }
+  #spot { position: absolute; transform: translate(-50%, -50%); padding: 0; border: 3px solid var(--mark); border-radius: 10px; background: transparent; cursor: pointer; min-width: 24px; min-height: 24px }
+  #spot::after { content: ""; position: absolute; inset: -3px; border-radius: inherit; border: 3px solid var(--mark); animation: ring 1.6s ease-out infinite }
+  @keyframes ring { to { transform: scale(1.12, 1.35); opacity: 0 } }
+  @media (prefers-reduced-motion: reduce) { #spot::after { animation: none } }
+  footer { background: var(--card); border-top: 1px solid var(--line); padding: 14px 20px calc(14px + env(safe-area-inset-bottom)) }
+  .row { max-width: 860px; margin: 0 auto; display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: center }
+  #say { margin: 0; text-align: center; min-height: 2.9em; display: flex; align-items: center; justify-content: center; text-wrap: balance }
+  #n { display: block; text-align: center; color: var(--soft); font-size: .85rem; font-variant-numeric: tabular-nums }
+  footer button { font: inherit; font-weight: 600; min-width: 48px; min-height: 48px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer }
+  footer button:disabled { opacity: .35; cursor: default }
+  #next { background: var(--ink); color: var(--card); border-color: var(--ink) }
+  button:focus-visible { outline: 3px solid var(--mark); outline-offset: 3px }
+  @media (max-width: 560px) { .row { grid-template-columns: 1fr 1fr } .row > div { grid-column: 1 / -1; order: -1 } footer button { width: 100% } main { margin: 12px } }
+</style>
+</head>
+<body>
+<header><h1>{{title}}</h1></header>
+<main><figure><img id="pic" alt=""><button id="spot" hidden></button></figure></main>
+<footer><div class="row"><button id="back">{{back}}</button><div aria-live="polite"><p id="say"></p><span id="n"></span></div><button id="next">{{next}}</button></div></footer>
+<script>
+const steps = {{steps}};
+const $ = id => document.getElementById(id);
+let at = Math.min(steps.length, Math.max(1, +location.hash.slice(1) || 1)) - 1;
+function show(i, keep) {
+  at = Math.max(0, Math.min(steps.length - 1, i));
+  const s = steps[at], b = s.box, spot = $('spot');
+  $('pic').src = s.image; $('pic').alt = s.text; $('say').textContent = s.text; $('n').textContent = (at + 1) + ' / ' + steps.length;
+  $('back').disabled = at === 0; $('next').disabled = at === steps.length - 1;
+  spot.hidden = !b;
+  if (b) { spot.style.left = (b[0] + b[2]) * 50 + '%'; spot.style.top = (b[1] + b[3]) * 50 + '%'; spot.style.width = (b[2] - b[0]) * 100 + '%'; spot.style.height = (b[3] - b[1]) * 100 + '%'; spot.setAttribute('aria-label', s.text); }
+  if (!keep) history.replaceState(null, '', '#' + (at + 1));
+}
+$('back').onclick = () => show(at - 1); $('next').onclick = $('spot').onclick = () => show(at + 1);
+addEventListener('keydown', e => { if (e.key === 'ArrowRight') show(at + 1); if (e.key === 'ArrowLeft') show(at - 1); });
+addEventListener('hashchange', () => show((+location.hash.slice(1) || 1) - 1, true));
+let x0 = null;
+addEventListener('touchstart', e => x0 = e.touches[0].clientX, { passive: true });
+addEventListener('touchend', e => { const d = e.changedTouches[0].clientX - x0; if (Math.abs(d) > 60) show(at + (d < 0 ? 1 : -1)); });
+show(at, true);
+</script>
+</body>
+</html>

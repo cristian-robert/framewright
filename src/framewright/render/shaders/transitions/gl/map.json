@@ -1,0 +1,62 @@
+{
+ "about": "Read by registry._gl_folder. categories/dur: names separated by spaces (dur: seconds, then categories or names); names not listed are 'stylised'. ids: replaces the id derived from the file name, used where one of our own transitions has it. skip: {name: reason}.",
+ "categories": {
+  "dissolve": "BloomDissolve CellDissolve ColorDistance ColorPhase Curdle Denoise DiffuseDissolve DitherDissolve Dreamy Fade FadeColor FadeGrayscale FilmDissolve FlowDissolve GlitterDissolve GlowDissolve HsvFade LuminanceMelt MultiplyBlend NoiseDissolve PerlinDissolve SmokeDissolve StippleDissolve Condensation CloudDive Vaporize SandDrift Disintegrate Sandblast GlassRelief",
+  "slide": "BlockSlide Bounce BrickCollapse CardSwipe Cleave Comb Curtains Directional DirectionalEased DirectionalScaled EchoSlide LayoutGrid LeftRight ParallaxPush ParallaxSlices ShardPush SlashSplit SlideAwayRight Slides SplitSlideInHorizontal SplitSlideInOutHorizontal SplitSlideInOutVertical SplitSlideInVertical SplitSlideOutHorizontal SplitSlideOutVertical StretchSlide TopBottom Whittle WindowSlices Shred Unstack StickySplit Treemap Stratify StopMotion Fold Craze",
+  "wipe": "ApertureWipe ArrowWipe BandWipe BillowWipe BowTie BowTieHorizontal BrushWipe ClockWipe ColorPanelWipe CurvedWipe DiamondWipe DirectionalWipe DirectionalWarp EqualizerWipe FlowerWipe GoldenSpiral GooeyWipe HilbertWipe HorizontalClose HorizontalOpen InsetWipe InterlaceWipe LightWipe LiquidFill LumaWipe PlusWipe RadarSweep RadialWipe RingsWipe SawtoothWipe ShutterWipe SnakeBlockWipe SpiralBlockWipe SpiralWipe SplatterWipe StaticWipe VerticalClose VerticalOpen WaterfallWipe WaveWipe WedgeWipe Wind WindowBlinds XorWipe TruchetWipe MoireWipe RainbowLanes Reflow ShoreWash",
+  "zoom": "CrossZoom DreamyZoom Headlong KickSnare SimpleZoom SimpleZoomOut WarpSpeed ZoomInCircles ZoomInOut ZoomWipeLeft ZoomWipeRight PopIn Tunnel Multitude RectangleIris Undercover",
+  "spin": "Centrifuge RingSpin Rolls RotateScaleFade RotateScaleVanish SpectralTrails StarTrails Swirl WhipSpin Revolve Pinwheel DiscCascade TangentMotionBlur Whirl Vortex Whirlwind SpiralLines",
+  "blur": "BokehDissolve DefocusBlur SplitDiopter WhipPan LightStreaks LensPush Faint EyeBlink Viewfinder",
+  "glitch": "BadBytes ColorWrap GlitchBands GlitchDisplace GlitchFlicker GlitchMemories Hologram HorizontalHold MotionDrift StripDatamoshGlitch TvLostSignal TvRoll TvStatic TvTurnOff VhsTracking StaticFade PixelStretch SlitScan",
+  "light": "Anodize Arcing Atom BlackLight DarkAdapt Filament FilmBurn FlashFade Gels GlintDissolve GoldenHour JacobsLadder LensFlare LightningFlash LightningRift LightRays Luminol NeonTrails Nightfall Overexposure PlasmaGlobe PlasmaDissolve PrimaryLights ProjectorThrow Spectrum SpotlightWipe SparkCurtain Sparkler SkyLanterns ShadowPlay LaserClean LichtenbergBurn Chrysanthemum RodCoils Swell EdgeGlow Reentry BurnThrough FlameWipe FlameJets",
+  "shape": "Alike ArcLeaps BentRays Bullseyes Capsules CircleBurst CircleIris CircleOpen CirclePacking ColorFields EuclidSquares FiveTriangles GeometricCollage HeartWipe KeyholeWipe KineticStripes LeafWipe LensWipe Linkup PolkaDotsCurtain Primitives RectangleCover Slipstream StarWipe SunDisc Supergraphic ThreeInks TidalBands TonalHills ToneBurst Venn RoughToFine SlidingGrid CloudBanks Coalesce Braid FoldedInk Streamgraph Buffering ScrollWaves IrisFold TwinDragons UndulatingBurnOut",
+  "3d": "Accordion BookFlip ButterflyFlight CardDeal CheckerWave Clothesline CoinSettle CorePunch CornerPin Crankshaft Crumple Cube CurtainRise CylinderRoll Deinterleave DominoFall Donut Doorway Drape FallOver Flutter FoilBalloon Gallery Globe HerringboneFold Inchworm InsideCube InvertedPageCurl Kite Knead PaperFold PaperPlane PinchLift Prisms PuzzleCube Reassemble RibbonTwist SimpleFlip Somersault Sphere SpinningTop Steamroll Swap Swim Tableau Tumble Umbrella Unbox WhipTilt SplitFlap SlotReels JacquardWeave Torsion Snap Subdivide",
+  "distort": "AccretionDisk BeadUp Bottleneck ButterflyWaveScrawler Choppy CrazyParametricFun CrossWarp DisplacementMap DoomMelt DropHop Fisheye FlyEye FacetedGlass Funnel Gape GalacticYear GlassPills GravityLens HeatHaze JetStreams Kaleidoscope LavaLamp Merger Morph PointCharges PowerKaleido Quicksilver RainPuddle ReededGlass Refraction Ripple Simmer SoapDrop SourceSink Squeeze Undulate Unstir ViscousFingers WaterDrop WaterWindow Wormhole FalseReflection HeatShrink HueDepth Pupil Pound Ladle Recast Drench DamBreak Resurface",
+  "camera": "CameraShake Runway WallFlyby",
+  "grid": "BlockCover BoxClose Captcha Chessboard EmptySlot FullHouse Gliders GoldenAngle GridFlip HingedSquares Hexagonalize Honeycomb HoneycombFill HyperbolicMosaic LedWall LissajousTiles MicroBrickCascade Minesweeper Mosaic PenroseWipe Pixelize ProgressiveLoad Puzzle QuadtreeBlocks QuadTurn RandomSquares Rebound Shatter Shockwave SquaresWipe TileBlast TileConveyor TileRings TileShuffle TilesWave Toggles Trellis TriangleFlip TripleMatch WaveTessellate Wrench XorSquares Girih"
+ },
+ "ids": {
+  "Accordion": "gl_accordion",
+  "BandWipe": "gl_band_wipe",
+  "BokehDissolve": "gl_bokeh_dissolve",
+  "Bounce": "gl_bounce",
+  "CameraShake": "gl_camera_shake",
+  "CircleBurst": "gl_circle_burst",
+  "ClockWipe": "gl_clock_wipe",
+  "Cube": "gl_cube",
+  "EyeBlink": "gl_eye_blink",
+  "FilmBurn": "gl_film_burn",
+  "FilmDissolve": "gl_film_dissolve",
+  "FilmStrip": "gl_film_strip",
+  "Fold": "gl_fold",
+  "Gallery": "gl_gallery",
+  "GridFlip": "gl_grid_flip",
+  "Halftone": "gl_halftone",
+  "InkBleed": "gl_ink_bleed",
+  "InsetWipe": "gl_inset_wipe",
+  "Kaleidoscope": "gl_kaleidoscope",
+  "LightRays": "gl_light_rays",
+  "Mosaic": "gl_mosaic",
+  "ParallaxPush": "gl_parallax_push",
+  "ReededGlass": "gl_reeded_glass",
+  "Ripple": "gl_ripple",
+  "SpiralWipe": "gl_spiral_wipe",
+  "Swap": "gl_swap",
+  "WaterDrop": "gl_water_drop",
+  "WaveWipe": "gl_wave_wipe",
+  "WhipPan": "gl_whip_pan"
+ },
+ "dur": {
+  "0.7": "zoom blur glitch",
+  "0.8": "dissolve slide wipe spin",
+  "0.9": "camera",
+  "1.0": "3d shape",
+  "1.1": "distort grid",
+  "1.2": "light",
+  "1.4": "stylised"
+ },
+ "desc": {},
+ "skip": {
+  "AccretionDisk": "leaves a spot of distortion on the last frame"
+ }
+}

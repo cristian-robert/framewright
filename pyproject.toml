@@ -1,0 +1,59 @@
+[project]
+name = "framewright"
+version = "0.1.0"
+description = "Local, agent-first video, audio and photo editor. Driven by Claude Code over MCP."
+requires-python = ">=3.12,<3.14"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+dependencies = [
+  # picture
+  "moderngl>=5.12", "skia-python>=138", "uharfbuzz>=0.45", "python-bidi>=0.6", "fonttools>=4.60", "brotli>=1.1",
+  "av>=16", "numpy>=2", "scipy>=1.14", "opencv-python-headless>=4.11", "pillow>=11", "pillow-heif>=0.21", "playwright>=1.49",
+  "pyobjc-framework-Vision>=11", "pyobjc-framework-Quartz>=11", "segno>=1.6.6", "zxing-cpp>=3.2",
+  # sound
+  "pedalboard>=0.9.16", "pyloudnorm>=0.1.1", "soundfile>=0.13",
+  # server
+  "pydantic>=2.10", "mcp[cli]>=2.4,<3", "starlette>=0.45", "uvicorn>=0.34", "httpx>=0.28", "websockets>=15", "anyio>=4.6", "psutil>=6", "cryptography>=44", "truststore>=0.10",
+  # speech and vision models
+  "mlx>=0.32,<0.33", "mlx-lm>=0.32,<0.33", "mlx-whisper==0.4.3", "parakeet-mlx==0.8.2", "demucs-mlx==1.6.1", "sherpa-onnx>=2.0.4,<3",
+  "onnxruntime>=1.20", "tokenizers>=0.21", "tiktoken>=0.12", "numba>=0.61", "more-itertools>=10", "huggingface-hub>=0.30",
+]
+
+[project.optional-dependencies]
+extras = ["rawpy>=0.24", "psd-tools>=1.10", "opentimelineio>=0.17", "yt-dlp>=2025.1"]
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.9", "pyright>=1.1"]
+
+[tool.uv]
+# mlx-whisper only needs torch for converting checkpoints, which never happens here
+override-dependencies = ["torch ; sys_platform == 'never'"]
+environments = ["sys_platform == 'darwin' and platform_machine == 'arm64'"]
+
+[project.scripts]
+framewright = "framewright.cli:main"
+fw = "framewright.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/framewright"]
+
+[tool.ruff]
+line-length = 130
+src = ["src", "tests"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.pyright]
+include = ["src/framewright"]
+pythonVersion = "3.12"
+venvPath = "."
+venv = ".venv"
+typeCheckingMode = "standard"
+reportMissingImports = "warning"
+reportAttributeAccessIssue = "none"

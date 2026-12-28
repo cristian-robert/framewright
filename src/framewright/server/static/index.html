@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Framewright</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23252525'/%3E%3Cpath d='M4 3h8v2.4H6.6v1.8h4.2v2.4H6.6V13H4z' fill='%23ecc948'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<svg width="0" height="0" hidden aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 16 16"><path d="M4.5 2.6v10.8L13 8z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 16 16"><path d="M4 3h2.8v10H4zM9.2 3H12v10H9.2z" fill="currentColor"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 16 16"><path d="M10.5 3.5 6 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-next" viewBox="0 0 16 16"><path d="M5.5 3.5 10 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-first" viewBox="0 0 16 16"><path d="M12 3.5 7.5 8l4.5 4.5M4 3v10" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-last" viewBox="0 0 16 16"><path d="M4 3.5 8.5 8 4 12.5M12 3v10" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 16 16"><path d="M2 6h2.6L8 3v10L4.6 10H2z" fill="currentColor"/><path d="M10.3 5.6a3.4 3.4 0 0 1 0 4.8M12.2 3.7a6 6 0 0 1 0 8.6" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 16 16"><path d="M2 6h2.6L8 3v10L4.6 10H2z" fill="currentColor"/><path d="m10.5 6 4 4m0-4-4 4" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+  <symbol id="i-full" viewBox="0 0 16 16"><path d="M2.7 6V2.7H6M10 2.7h3.3V6M13.3 10v3.3H10M6 13.3H2.7V10" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 16 16"><path d="M3 8h10" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 16 16"><path d="M3 8h10M8 3v10" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-close" viewBox="0 0 16 16"><path d="m4 4 8 8m0-8-8 8" stroke="currentColor" stroke-width="1.5"/></symbol>
+</svg>
+
+<a class="skip" href="#main">Skip to the picture</a>
+
+<header class="bar">
+  <a class="mark" href="#/">Framewright</a>
+  <div class="crumb" id="crumb" hidden>
+    <span aria-hidden="true">/</span>
+    <h1 id="project-name"></h1>
+  </div>
+  <nav class="seqs" id="seqs" aria-label="Sequences"></nav>
+  <p class="format" id="format"></p>
+  <p class="link" id="link" role="status">Connecting</p>
+  <button class="text-btn" id="keys-btn" type="button" aria-haspopup="dialog">Keys</button>
+</header>
+
+<main id="main" tabindex="-1">
+  <section class="home" id="home" hidden>
+    <h1>Projects</h1>
+    <p class="lead">Claude Code does the editing. This page shows what it is doing, as it happens, and here you point at what should change.</p>
+    <ul class="projects" id="projects"></ul>
+  </section>
+
+  <section class="work" id="work" hidden aria-label="Project">
+    <aside class="left" id="left" aria-label="Media and exports"></aside>
+
+    <section class="stage" aria-label="Picture">
+      <div class="picture" id="picture">
+        <div class="frame" id="frame">
+          <img id="still" alt="" decoding="async">
+          <video id="video" playsinline preload="auto" hidden></video>
+          <div class="pins" id="pins"></div>
+          <p class="stage-note" id="stage-note" hidden></p>
+        </div>
+      </div>
+      <div class="making" id="making" hidden>
+        <p id="making-text">Preparing playback</p>
+        <progress id="making-bar" max="1" value="0" aria-labelledby="making-text"></progress>
+      </div>
+      <div class="transport" role="group" aria-label="Playback">
+        <output class="tc" id="tc" title="Playhead">00:00:00:00</output>
+        <div class="buttons">
+          <button type="button" id="b-first" aria-label="Go to start"><svg><use href="#i-first"/></svg></button>
+          <button type="button" id="b-prev" aria-label="Back one frame"><svg><use href="#i-prev"/></svg></button>
+          <button type="button" id="b-play" class="play" aria-label="Play"><svg><use href="#i-play"/></svg></button>
+          <button type="button" id="b-next" aria-label="Forward one frame"><svg><use href="#i-next"/></svg></button>
+          <button type="button" id="b-last" aria-label="Go to end"><svg><use href="#i-last"/></svg></button>
+        </div>
+        <div class="right">
+          <span class="rate" id="rate" hidden></span>
+          <button type="button" id="b-mute" aria-label="Mute" aria-pressed="false"><svg><use href="#i-sound"/></svg></button>
+          <button type="button" id="b-full" aria-label="Full screen"><svg><use href="#i-full"/></svg></button>
+          <span class="tc total" id="total" title="Length">00:00:00:00</span>
+        </div>
+      </div>
+    </section>
+
+    <aside class="side" id="side" aria-label="Details"></aside>
+
+    <div class="grip" id="grip" role="separator" aria-orientation="horizontal" aria-label="Timeline height" tabindex="0"></div>
+
+    <section class="timeline" aria-label="Timeline">
+      <div class="tools">
+        <label class="switch"><input type="checkbox" id="follow" checked> <span>Follow edits</span></label>
+        <label class="switch" title="Show each title as one block instead of one row per part"><input type="checkbox" id="fold" checked> <span>Fold titles</span></label>
+        <p class="news" id="news" role="status"></p>
+        <div class="zoom" role="group" aria-label="Timeline zoom">
+          <button type="button" id="z-out" aria-label="Zoom out"><svg><use href="#i-minus"/></svg></button>
+          <input type="range" id="z" min="0" max="100" value="0" aria-label="Zoom">
+          <button type="button" id="z-in" aria-label="Zoom in"><svg><use href="#i-plus"/></svg></button>
+          <button type="button" id="z-fit" class="text-btn">Fit</button>
+        </div>
+      </div>
+      <div class="scroll" id="scroll">
+        <div class="grid" id="grid">
+          <div class="corner"></div>
+          <canvas class="ruler" id="ruler" role="slider" tabindex="0" aria-label="Playhead" aria-valuemin="0"></canvas>
+          <div class="flags" id="flags"></div>
+          <div class="rows" id="rows"></div>
+          <div class="head" id="head" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <section class="problem" id="problem" hidden>
+    <h2 id="problem-title"></h2>
+    <p id="problem-text"></p>
+    <a class="btn" href="#/">See all projects</a>
+  </section>
+</main>
+
+<div class="tip" id="tip" role="tooltip" hidden></div>
+
+<dialog id="keys" aria-labelledby="keys-title">
+  <div class="dialog-head">
+    <h2 id="keys-title">Keyboard</h2>
+    <button type="button" id="keys-close" aria-label="Close"><svg><use href="#i-close"/></svg></button>
+  </div>
+  <dl class="keys">
+    <div><dt><kbd>Space</kbd></dt><dd>Play or pause</dd></div>
+    <div><dt><kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd></dt><dd>Backwards, pause, forwards. Press J or L again to go faster</dd></div>
+    <div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>One frame. With Shift, one second</dd></div>
+    <div><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Previous or next cut</dd></div>
+    <div><dt><kbd>Home</kbd> <kbd>End</kbd></dt><dd>Start or end of the sequence</dd></div>
+    <div><dt><kbd>[</kbd> <kbd>]</kbd></dt><dd>Select the previous or next clip</dd></div>
+    <div><dt><kbd>-</kbd> <kbd>+</kbd> <kbd>0</kbd></dt><dd>Zoom the timeline out, in, to fit</dd></div>
+    <div><dt><kbd>N</kbd></dt><dd>Leave a note for Claude Code about what is selected. Click on the picture to point at a place</dd></div>
+    <div><dt><kbd>M</kbd></dt><dd>Mute</dd></div>
+    <div><dt><kbd>F</kbd></dt><dd>Full screen</dd></div>
+    <div><dt><kbd>Esc</kbd></dt><dd>Clear the selection and the pointed place</dd></div>
+  </dl>
+</dialog>
+
+<noscript><p>The viewer needs JavaScript.</p></noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Field book</title>
+<!-- The page stills and prepared states are tested on: what it shows depends on stored values, the date, chance, the network, the language and the theme.
+     ?keys: a form that shows what was typed. ?gl: a WebGL picture that gets 5 steps lighter every time it is drawn. ?game: a canvas whose square moves 2 points in every picture it draws and is as wide as chance says. -->
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; font: 17px/1.5 system-ui; color: #1d2b24; background: #fff }
+  header { position: sticky; top: 0; height: 60px; background: #18a058; color: #fff; padding: 16px 20px }
+  main { padding: 20px }
+  button { font: inherit; height: 48px; padding: 0 22px; border: 0; border-radius: 24px; background: #d22b2b; color: #fff }
+  #card { margin: 20px 0; width: 300px; height: 160px; border-radius: 40px; background: #1f5fd0; color: #fff; padding: 30px }
+  .row { height: 500px; background: #eee; margin: 10px 0 }
+  #foot { height: 80px; background: #d22b2b }
+  #ask { position: fixed; inset: 200px 20px auto; height: 300px; background: #ffe08a; padding: 20px; animation: in .4s }
+  @keyframes in { from { transform: translateY(300px) } }
+  @media (prefers-color-scheme: dark) { body { background: #101512; color: #eee } }
+  [hidden] { display: none !important }
+</style>
+<header id="who"></header>
+<main>
+  <p id="when"></p><p id="luck"></p><p id="plan"></p>
+  <button id="add"></button>
+  <div id="card">Sunflower, row 4</div>
+  <img id="late" loading="lazy" alt="Map" width="200" height="100">
+  <div id="rows"></div>
+  <div id="foot"></div>
+</main>
+<div id="ask" hidden>How many seeds? <button id="yes">Sow</button></div>
+<form id="keys" hidden onsubmit="return false"><label>Key <input id="key" type="text" autocomplete="off"></label> <button id="save">Save</button>
+  <p id="mine"></p><p id="loud" style="text-transform: uppercase"></p><p id="long"></p><button id="copy"></button></form>
+<canvas id="game" width="402" height="874" hidden></canvas>
+<script>
+  const $ = id => document.getElementById(id), at = new URLSearchParams(location.search), saved = JSON.parse(localStorage.getItem('field') || '{}');
+  $('who').textContent = saved.name || 'Nobody';
+  $('when').textContent = new Date().toISOString().slice(0, 16) + ' ' + new Intl.DateTimeFormat('en', {dateStyle: 'medium', timeZone: 'UTC'}).format();
+  $('luck').textContent = 'Luck ' + Math.floor(Math.random() * 1e6);
+  $('add').textContent = navigator.language.startsWith('ro') ? 'Adaugă' : 'Add';
+  $('add').onclick = () => $('ask').hidden = false;
+  $('late').src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100"><rect width="200" height="100" fill="rgb(210,43,43)"/></svg>';
+  for (let i = 0; i < +(at.get('rows') || 0); i++) $('rows').insertAdjacentHTML('beforeend', '<div class="row"></div>');
+  if (at.has('ask')) fetch('https://api.field.invalid/v1/plan', {method: 'POST', body: JSON.stringify({week: 3})}).then(r => r.json()).then(r => $('plan').textContent = r.plan, () => $('plan').textContent = 'No answer');
+  if (at.has('keys')) {  // shows a typed key again: as it is, in capitals, on a button, and at the end of a long text; &mute keeps it to itself
+    $('keys').hidden = false; document.querySelector('main').hidden = true;
+    $('save').onclick = () => { if (at.has('mute')) return; const k = $('key').value; $('mine').textContent = 'Your key is ' + k; $('loud').textContent = k; $('copy').textContent = 'Copy ' + k; $('long').textContent = 'Keep this key in a safe place, because nobody will show it to you again: ' + k; };
+  }
+  if (at.has('gl')) {
+    $('game').hidden = false; $('game').style = 'position:fixed;inset:0'; const gl = $('game').getContext('webgl'); let n = 0;
+    (function draw() { const v = (n++ % 50) * 5 / 255; gl.clearColor(v, v, v, 1); gl.clear(gl.COLOR_BUFFER_BIT); requestAnimationFrame(draw) })();
+  }
+  if (at.has('game')) {
+    $('game').hidden = false; $('game').style = 'position:fixed;inset:0'; const c = $('game').getContext('2d'); let x = 0; const wide = 20 + Math.floor(Math.random() * 60);
+    window.game = {y: 100}; let ticks = 0; setInterval(() => ticks++, 100);
+    (function draw() { c.fillStyle = '#000'; c.fillRect(0, 0, 402, 874); c.fillStyle = '#fff'; c.fillRect(x, game.y, wide, 50); c.fillRect(0, 800, ticks, 20); x += 2;
+      for (const t = Date.now(), n = performance.now(); performance.now() - n > 0;); requestAnimationFrame(draw) })();
+  }
+</script>

@@ -1,0 +1,114 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}canvas{display:block;width:100vw;height:100vh}</style>
+<script type="importmap">{"imports":{"three":"./build/three.module.js","three/addons/":"./jsm/"}}</script></head><body><script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
+import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+// The scene arrives with every animated value already worked out per frame ({"f":[...]}), by the editor's own keyframe engine.
+const S = window.FW.scene, FPS = window.FW.fps, W = innerWidth, H = innerHeight, rad = THREE.MathUtils.degToRad;
+let frame = 0, now = 0;
+const val = v => v && typeof v === 'object' && Array.isArray(v.f) ? v.f[Math.min(frame, v.f.length - 1)] : v;
+const vec = (v, d = 0) => { v = val(v) ?? d; return Array.isArray(v) ? v.map(q => val(q)) : [v, v, v]; };
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(W * H <= 2100000 ? 2 : 1); renderer.setSize(W, H);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = S.tone === 'none' ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = S.exposure ?? 1;
+document.body.append(renderer.domElement);
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(35, W / H, 0.05, 500);
+if (S.background) scene.background = new THREE.Color(S.background);
+const solid = S.floor && !['none', 'shadow'].includes(S.floor.type);
+if (!S.fog && S.background && solid) S.fog = { near: 9, far: 34 }; // the floor fades into the background instead of ending in a line
+if (S.fog) scene.fog = new THREE.Fog(S.fog.color ?? S.background ?? '#000', S.fog.near ?? 8, S.fog.far ?? 30);
+
+const RIGS = { // key colour, intensity, position; fill; rim; how much the surroundings light the scene
+  studio: [['#ffffff', 2.6, [4, 6, 5]], ['#dfe8ff', 0.7, [-5, 3, 3]], ['#ffffff', 1.6, [-2, 5, -6]], 0.55], soft: [['#fff6ea', 1.3, [3, 7, 4]], ['#eaf1ff', 0.9, [-4, 4, 3]], null, 0.9],
+  daylight: [['#fff3dc', 3.4, [6, 9, 4]], ['#bcd8ff', 0.8, [-6, 4, 2]], null, 0.7], sunset: [['#ff9a4d', 3.6, [7, 2.4, 3]], ['#6a7bff', 0.8, [-6, 3, 2]], ['#ff5a8a', 1.6, [-3, 3, -6]], 0.3],
+  night: [['#8fb0ff', 1.3, [4, 7, 3]], ['#2a3a78', 0.7, [-5, 2, 3]], ['#b8ccff', 1.4, [-3, 4, -6]], 0.12], dramatic: [['#ffffff', 4.6, [5, 5, 1.5]], null, ['#9db8ff', 1.2, [-5, 3, -5]], 0.08],
+  neon: [['#ff2bd6', 3.2, [5, 3, 3]], ['#19e3ff', 3.0, [-5, 3, 3]], ['#8a5bff', 2.2, [0, 4, -6]], 0.12], flat: [['#ffffff', 0.6, [2, 6, 6]], null, null, 1.5],
+};
+const rig = RIGS[S.light ?? 'studio'];
+rig.slice(0, 3).forEach((l, i) => { if (!l) return; const d = new THREE.DirectionalLight(l[0], l[1]); d.position.set(...l[2]);
+  if (i === 0) { d.castShadow = true; d.shadow.mapSize.set(2048, 2048); d.shadow.radius = 6; d.shadow.bias = -0.0004; d.shadow.normalBias = 0.02; const c = d.shadow.camera; c.left = c.bottom = -9; c.right = c.top = 9; c.far = 40; } scene.add(d); });
+const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.03).texture; scene.environmentIntensity = S.environment_intensity ?? rig[3];
+const lamps = (S.lights ?? []).map(l => { const o = l.type === 'spot' ? new THREE.SpotLight(l.color ?? '#fff', 1, 0, rad(l.angle ?? 30), l.softness ?? 0.5) : l.type === 'sun' ? new THREE.DirectionalLight(l.color ?? '#fff', 1) : new THREE.PointLight(l.color ?? '#fff', 1);
+  o.castShadow = !!l.shadow; if (o.target) { o.target.position.set(...vec(l.look_at)); scene.add(o.target); } scene.add(o); return [l, o]; });
+
+const loadTex = async (url, colour = true) => { const t = await new THREE.TextureLoader().loadAsync(url); if (colour) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; return t; };
+const material = async o => { const m = new THREE.MeshPhysicalMaterial({ color: o.color ?? (o.image ? '#fff' : '#d8dce6'), metalness: o.metalness ?? 0.05, roughness: o.roughness ?? 0.45, clearcoat: o.clearcoat ?? 0, side: o.shape === 'plane' ? THREE.DoubleSide : THREE.FrontSide });
+  if (o.image) { m.map = await loadTex(o.image); if (o.shape === 'plane') m.transparent = true; } if (o.glass) { m.transmission = o.glass; m.thickness = o.thickness ?? 0.6; m.ior = 1.45; m.roughness = o.roughness ?? 0.05; }
+  if (o.emissive) { m.emissive = new THREE.Color(o.emissive); m.emissiveIntensity = 1; if (o.image) m.emissiveMap = m.map; } if (o.wireframe) m.wireframe = true; return m; };
+const SHAPES = { box: o => o.radius ? new RoundedBoxGeometry(...size(o), 6, o.radius) : new THREE.BoxGeometry(...size(o)), sphere: () => new THREE.SphereGeometry(0.5, 96, 64), cylinder: () => new THREE.CylinderGeometry(0.5, 0.5, 1, 96), cone: () => new THREE.ConeGeometry(0.5, 1, 96),
+  torus: o => new THREE.TorusGeometry(0.5, o.thickness ?? 0.18, 48, 128), ring: () => new THREE.TorusGeometry(0.5, 0.04, 32, 160), plane: o => new THREE.PlaneGeometry(...(o.size ? size(o).slice(0, 2) : [o.aspect ?? 1, 1])), knot: () => new THREE.TorusKnotGeometry(0.38, 0.13, 256, 40),
+  crystal: () => new THREE.IcosahedronGeometry(0.6, 0), capsule: () => new THREE.CapsuleGeometry(0.3, 0.6, 24, 64) };
+const size = o => Array.isArray(o.size) ? o.size : [o.size ?? 1, o.size ?? 1, o.size ?? 1];
+const mixers = [], nodes = [], byId = {}, ground = [];
+
+async function build(o) {
+  const g = new THREE.Group(); let inner;
+  if (o.model) {
+    const f = await new GLTFLoader().loadAsync(o.model); inner = f.scene;
+    if (o.normalise !== false) { const b = new THREE.Box3().setFromObject(inner), s = b.getSize(new THREE.Vector3()), k = 1 / Math.max(s.x, s.y, s.z), c = b.getCenter(new THREE.Vector3()); inner.scale.multiplyScalar(k); inner.position.sub(c.multiplyScalar(k)); }
+    if (f.animations.length && o.animation !== 'none') { const m = new THREE.AnimationMixer(inner), a = f.animations.find(q => q.name === o.animation) ?? f.animations[+o.animation || 0]; m.clipAction(a).play(); mixers.push([m, o.speed ?? 1]); }
+    if (o.color || o.metalness !== undefined || o.roughness !== undefined) inner.traverse(n => { if (n.isMesh) { n.material = n.material.clone(); if (o.color) n.material.color.set(o.color); if (o.metalness !== undefined) n.material.metalness = o.metalness; if (o.roughness !== undefined) n.material.roughness = o.roughness; } });
+  } else if (o.text_path) {
+    const shapes = new SVGLoader().parse(`<svg xmlns="http://www.w3.org/2000/svg"><path d="${o.text_path}"/></svg>`).paths.flatMap(p => SVGLoader.createShapes(p));
+    const d = o.depth ?? 0.22, bv = o.bevel ?? 0.018, geo = new THREE.ExtrudeGeometry(shapes, { depth: d, curveSegments: 14, bevelEnabled: bv > 0, bevelThickness: bv, bevelSize: bv * 0.7, bevelSegments: 5 });
+    geo.scale(1, -1, 1); const ix = geo.index; geo.center(); // SVG runs downwards: mirror, then turn the faces the right way round again
+    if (ix) { for (let i = 0; i < ix.count; i += 3) { const a = ix.getX(i); ix.setX(i, ix.getX(i + 1)); ix.setX(i + 1, a); } } else for (const n of ['position', 'normal', 'uv']) { const at = geo.attributes[n]; for (let i = 0; i < at.count; i += 3) for (let c = 0; c < at.itemSize; c++) { const a = at.getComponent(i, c); at.setComponent(i, c, at.getComponent(i + 1, c)); at.setComponent(i + 1, c, a); } }
+    geo.computeVertexNormals(); const face = await material(o); inner = new THREE.Mesh(geo, o.side_color ? [face, await material({ ...o, color: o.side_color })] : face);
+  } else inner = new THREE.Mesh(SHAPES[o.shape](o), await material(o));
+  inner.traverse(n => { if (n.isMesh) { n.castShadow = o.shadow !== false; n.receiveShadow = true; } });
+  const rep = o.repeat;
+  if (rep) { const [nx, ny, nz] = rep.count, gap = rep.gap ?? 1.4; for (let x = 0; x < nx; x++) for (let y = 0; y < ny; y++) for (let z = 0; z < nz; z++) { const c = inner.clone(); c.position.add(new THREE.Vector3((x - (nx - 1) / 2) * gap, (y - (ny - 1) / 2) * gap, (z - (nz - 1) / 2) * gap)); g.add(c); } } else g.add(inner);
+  const mats = []; g.traverse(n => { if (n.isMesh) mats.push(...[n.material].flat()); }); nodes.push([o, g, [...new Set(mats)].map(m => [m, m.opacity])]); if (o.id) byId[o.id] = g; return g;
+}
+
+const ready = (async () => {
+  if (S.environment) { const e = /\.hdr$/i.test(S.environment) ? await new HDRLoader().loadAsync(S.environment) : await loadTex(S.environment); e.mapping = THREE.EquirectangularReflectionMapping; scene.environment = pm.fromEquirectangular(e).texture; if (S.show_environment) { scene.background = e; scene.backgroundBlurriness = S.environment_blur ?? 0; } }
+  for (const o of S.objects) await build(o);
+  for (const [o, g] of nodes) (o.parent ? byId[o.parent] : scene).add(g);
+  const f = S.floor;
+  if (f && f.type !== 'none') {
+    const m = f.type === 'shadow' ? new THREE.ShadowMaterial({ opacity: f.opacity ?? 0.35 }) : new THREE.MeshPhysicalMaterial({ color: f.color ?? '#20242e', roughness: f.type === 'glossy' ? 0.12 : 0.85, metalness: f.type === 'glossy' ? 0.5 : 0 });
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), m); p.rotation.x = -Math.PI / 2; p.position.y = f.y ?? -0.5; p.receiveShadow = true; scene.add(p); ground.push(p);
+    if (f.type === 'grid') { const gr = new THREE.GridHelper(80, 80, f.line ?? '#5a6cff', f.line ?? '#33407a'); gr.position.y = (f.y ?? -0.5) + 0.002; scene.add(gr); ground.push(gr); }
+  }
+})();
+ready.catch(e => { window.__fwError = String(e && e.message || e); });
+
+// Without a camera position, stand where everything fits, from start to end.
+const box = o => new THREE.Box3().setFromObject(o, true);
+const place = t => { for (const [m, k] of mixers) m.setTime(t * k); for (const [o, g] of nodes) { const r = vec(o.rotation), sp = o.spin ?? [0, 0, 0]; g.position.set(...vec(o.position)); g.rotation.set(rad(r[0] + sp[0] * t), rad(r[1] + sp[1] * t), rad(r[2] + sp[2] * t)); g.scale.set(...vec(o.scale, 1).map(q => q || 1e-5)); } scene.updateMatrixWorld(true); };
+let auto = null;
+const fit = () => {
+  const all = new THREE.Box3(), T = window.FW.duration, keep = frame;
+  for (const q of [0, 0.25, 0.5, 0.75, 1]) { frame = Math.round(q * (T * FPS - 1)); place(q * T); for (const [, g] of nodes) all.union(box(g)); }
+  if (S.floor && S.floor.y === undefined) ground.forEach((g, i) => { g.position.y = all.min.y - 0.01 + i * 0.002; }); // under the lowest object
+  const c = all.getCenter(new THREE.Vector3()), z = all.getSize(new THREE.Vector3()), f = rad(val((S.camera ?? {}).fov) ?? 35), half = Math.tan(f / 2), turn = S.camera && S.camera.orbit !== undefined ? 1.12 : 1; frame = keep;
+  const d = Math.max(z.y / 2 / half, z.x / 2 / (half * W / H)) * 1.14 * turn + z.z / 2;
+  auto = { look: c, pos: c.clone().add(new THREE.Vector3(0, 0.14, 1).normalize().multiplyScalar(d)) };
+};
+// Where the words are on screen, for the check before export.
+window.__fwBoxes = () => nodes.filter(([o]) => o.text_path).map(([o, g]) => { const b = box(g), v = new THREE.Vector3(), xs = [], ys = [];
+  for (let i = 0; i < 8; i++) { v.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).project(camera); xs.push(v.x / 2 + 0.5); ys.push(0.5 - v.y / 2); }
+  return [String(o.text).slice(0, 60), Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys), Math.max(...ys) - Math.min(...ys)]; });
+
+window.seek = async t => {
+  await ready; now = t; frame = Math.round(t * FPS);
+  for (const [m, k] of mixers) m.setTime(t * k);
+  for (const [o, g, mats] of nodes) {
+    g.position.set(...vec(o.position)); const r = vec(o.rotation), sp = o.spin ?? [0, 0, 0]; g.rotation.set(rad(r[0] + sp[0] * t), rad(r[1] + sp[1] * t), rad(r[2] + sp[2] * t)); g.scale.set(...vec(o.scale, 1).map(q => q || 1e-5));
+    if (o.float) { g.position.y += Math.sin(t * 1.7) * o.float; g.rotation.z += Math.sin(t * 1.1) * o.float * 0.25; }
+    const op = val(o.opacity); if (op !== undefined && op !== null) for (const [m, base] of mats) { m.transparent = op < 1 || m.transparent; m.opacity = base * op; } if (o.emissive && o.emissive_intensity !== undefined) for (const [m] of mats) m.emissiveIntensity = val(o.emissive_intensity);
+  }
+  for (const [l, o] of lamps) { o.position.set(...vec(l.position, 3)); o.intensity = (val(l.intensity) ?? 1) * (l.type === 'sun' ? 1 : 12); }
+  const c = S.camera ?? {}; if (!auto) { fit(); place(t); }
+  const look = c.look_at ? new THREE.Vector3(...vec(c.look_at)) : c.position ? new THREE.Vector3() : auto.look.clone(), p = c.position ? new THREE.Vector3(...vec(c.position)) : auto.pos.clone(), off = p.clone().sub(look), a = rad(val(c.orbit) ?? 0), up = rad(val(c.tilt) ?? 0), z = val(c.zoom) ?? 1;
+  off.applyAxisAngle(new THREE.Vector3(0, 1, 0), a); off.applyAxisAngle(new THREE.Vector3().crossVectors(off, new THREE.Vector3(0, 1, 0)).normalize(), up); camera.position.copy(look).add(off.multiplyScalar(1 / z));
+  camera.fov = val(c.fov) ?? 35; camera.up.set(0, 1, 0); camera.lookAt(look); camera.rotateZ(rad(val(c.roll) ?? 0)); camera.updateProjectionMatrix(); renderer.render(scene, camera);
+};
+</script></body></html>

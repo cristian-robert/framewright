@@ -1,0 +1,2 @@
+/*! {"id":"noise_clouds","name":"Clouds","category":"texture","desc":"Drifting fractal clouds","tags":"background smoke","params":{"color1":{"type":"color","default":"#0B1026"},"color2":{"type":"color","default":"#7FB2FF"},"scale":{"type":"float","default":3,"min":0.2,"max":30},"speed":{"type":"float","default":0.3,"min":0,"max":5}}} */
+vec4 generate(vec2 uv){vec2 p=uv*vec2(res.x/res.y,1.)*p_scale;float n=fbm3(vec3(p+fbm(p+time*p_speed*.3)*1.5,time*p_speed));return vec4(mix(p_color1.rgb,p_color2.rgb,smoothstep(.25,.75,n)),1.);}

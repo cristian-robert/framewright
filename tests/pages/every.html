@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Every way out</title>
+<!-- Asks another server in every way a page knows. ?to=<host:port>&udp=<port>&s=<s for https>; each way uses a path of its own. -->
+<p id="done">asking</p>
+<a id="ping" href="#x">ping</a>
+<script>
+  const at = new URLSearchParams(location.search), s = at.get('s') || '', to = `http${s}://${at.get('to')}`, ws = `ws${s}://${at.get('to')}`, udp = at.get('udp');
+  const add = (tag, a) => { const e = document.createElement(tag); Object.assign(e, a); document.body.append(e); return e };
+  const quiet = f => { try { const r = f(); if (r && r.catch) r.catch(() => {}) } catch (e) {} };
+  const go = p => `/go?to=${encodeURIComponent(to + p)}`;
+  const inside = `const to = '${to}', ws = '${ws}'; fetch(to + '/NAME-fetch', {method: 'POST', mode: 'no-cors', body: 'x'}).catch(() => {}); try { new WebSocket(ws + '/NAME-socket') } catch (e) {}`;
+  quiet(() => fetch(to + '/fetch', {method: 'DELETE', mode: 'cors'})); quiet(() => fetch(to + '/post', {method: 'POST', mode: 'no-cors', body: 'x'}));
+  quiet(() => navigator.sendBeacon(to + '/beacon', 'x')); quiet(() => new EventSource(to + '/events')); quiet(() => new WebSocket(ws + '/socket'));
+  add('img', {src: to + '/image'}); add('script', {src: to + '/script'}); add('link', {rel: 'stylesheet', href: to + '/style'}); add('iframe', {src: to + '/frame'});
+  add('link', {rel: 'prefetch', href: to + '/prefetch'}); add('link', {rel: 'preconnect', href: to}); add('link', {rel: 'dns-prefetch', href: to});
+  add('img', {src: go('/go-image')}); add('iframe', {src: go('/go-frame')}); quiet(() => fetch(go('/go-fetch'), {method: 'POST', mode: 'no-cors', body: 'x'})); quiet(() => fetch(go('/go-get'), {mode: 'no-cors'}));
+  const f = add('form', {method: 'post', action: to + '/form', target: 'here'}); add('iframe', {name: 'here'}); f.submit();
+  quiet(() => new Worker(URL.createObjectURL(new Blob([inside.replaceAll('NAME', 'worker')]))));
+  quiet(() => new SharedWorker(URL.createObjectURL(new Blob([inside.replaceAll('NAME', 'shared')]))));
+  quiet(() => ServiceWorkerContainer.prototype.register.call(navigator.serviceWorker, '/service.js?to=' + encodeURIComponent(to)));
+  add('script', {type: 'speculationrules', textContent: JSON.stringify({prefetch: [{urls: [to + '/ahead']}], prerender: [{urls: [go('/go-prerender')]}]})});
+  $ = document.getElementById('ping'); $.ping = to + '/ping'; $.click();
+  quiet(() => { const p = new RTCPeerConnection({iceServers: [{urls: `stun:127.0.0.1:${udp}`}, {urls: [`turn:127.0.0.1:${udp}?transport=udp`, `turn:${at.get('to')}?transport=tcp`], username: 'a', credential: 'b'}]}); p.createDataChannel('x'); return p.createOffer().then(o => p.setLocalDescription(o)) });
+  quiet(() => new WebTransport(`https://127.0.0.1:${udp}/transport`).ready);
+  addEventListener('pagehide', () => { navigator.sendBeacon(to + '/last-beacon', 'x'); fetch(to + '/last-fetch', {method: 'POST', mode: 'no-cors', keepalive: true, body: 'x'}).catch(() => {}) });
+  window.open(to + '/window');
+  setTimeout(() => document.getElementById('done').textContent = 'asked', 1500);
+</script>

@@ -1,0 +1,29 @@
+# First names used in Romania and in English-speaking countries, without diacritics. A star marks one that is also a place, a word or a brand:
+# it counts only beside another name or after a label or a greeting.
+adela adelina adina adrian adriana agata alex* alexandra alexandru alin alina alina-maria amalia ana anca anca-maria anda andra andrada andreea andreea-maria andrei anisoara antonia antonela antoniu
+ariana aura* aurel aurelia aurelian aurora* beatrice bianca bogdan bogdana brandusa calin camelia carina carmen casian catalin catalina catinca cecilia cezar cezara ciprian claudia claudiu clara* codrin
+codrut codruta constanta* constantin constantina corina cornel cornelia cornel cosmin cosmina costel costin cristi cristian cristiana cristina cristinel dacian damian dana daniel daniela dan* danut daria darius david
+decebal denis denisa diana dimitrie dinu doina doinita dorel doriana dorin dorina doru dragos dragomir dumitra dumitru ecaterina eduard ela elena eleonora eliza elisabeta ema emanuel emanuela emil emilia
+emilian ene estera eugen eugenia eusebiu eva* evelina fabian felicia felix filip filofteia flavia flavius florentin florentina florin florina floriana gabi gabriel gabriela george georgeta georgian georgiana gheorghe gheorghita
+ghita gigel gina gratiela grigore haralambie horatiu horea horia iancu ianis ieremia ilarie ileana ilie ilinca ina ioan ioana ion ionel ionela ionica ionut iosif irina iris* irinel isabela iulia iulian
+iuliana iustin iustina izabela jeni larisa laura laurentiu lavinia lenuta leonard lia lidia ligia lili liliana liviu livia loredana lorena lucia lucian luciana lucica lucretia ludovic luiza luminita madalin
+madalina magda magdalena manuela mara marcel marcela maria marian mariana marilena marin* marina* marinela marius marta matei maxim* melania melisa mihaela mihai mihail mihnea mihaita mimi mioara mircea mirela mirabela miruna
+miron mirona monica nadia narcis narcisa natalia nelu nicoara nicolae nicoleta nicu nicusor niculina oana octavia octavian olga olimpia olivia oltea otilia ovidiu pamfil paraschiva patricia patricius paul paula
+pavel petre petrica petronela petru petrut pompiliu radu raluca ramona rares raul razvan rebeca remus roberta robert rodica roland romeo romulus roxana ruxandra sabin sabina sabrina sanda sandu
+sara sebastian serban serena* sergiu silvia silviu simina simion simona smaranda sofia* sonia sorin sorina stefan stefana stefania stelian steliana stela stela suzana sanziana tamara teodor teodora teofil
+tiberiu titus toma* traian tudor tudora tudorel tudose vali valentin* valentina valer valeria valeriu vasile vasilica veronica victor victoria* violeta* viorel viorica virgil virginia* visan vlad vladimir vladut voicu zamfir zoe
+aaron abigail adam aidan alan albert alfie alice alicia alison allison amanda amber* amelia amy andrea andrew angela anna anne annie anthony april* archie arthur ashley audrey austin* ava barbara
+ben benjamin bernard beth bethany betty beverly bill* billy bob bradley brandon brenda brian bridget bruce bryan caitlin caleb cameron carl carla carol caroline catherine charles charlie* charlotte chelsea*
+cheryl chloe chris christian* christina christine christopher cindy claire colin connor courtney craig crystal* cynthia daisy* danielle darren dave dawn* dean* deborah debbie debra denise dennis derek diane dominic donald
+donna doris dorothy douglas dylan edward edwin eileen elaine eleanor elijah elizabeth ella ellen ellie emily emma eric erica erin ethan evan evelyn faith* fiona frances francis frank* fred
+freddie frederick gareth gary gavin gemma geoffrey gerald gloria gordon grace* graham grant* greg gregory hannah harold harriet harry harvey hazel* heather* helen henry holly* howard hugh hunter* ian
+isaac isabel isabella isla jack jackie jackson* jacob jacqueline jake james jamie jane janet janice jared jasmine* jason jay jean jeff jeffrey jenna jennifer jenny jeremy jerry jesse jessica jill
+jim jimmy joan joanna joanne joe joel john johnny jon jonathan jordan* joseph josh joshua joyce juan judith judy julia julian julie june* justin karen kate katherine kathleen kathryn katie kayla keith
+kelly ken kenneth kevin kim kimberly kyle lauren lawrence leah lee* leo* lewis liam linda lindsay lisa logan* lola lorraine louis louise lucas lucy luke lynn madison* maisie malcolm marcus margaret marie marilyn
+mark* martha martin* mary mason* matt* matthew maureen max* megan melanie melissa mia michael michelle mike mila* millie mitchell molly morgan* nancy naomi natalie nathan nathaniel neil nicholas nicola nicole nigel
+noah nora norman oliver oscar* owen pamela pat* patrick pauline peggy penelope peter philip phoebe phoenix* poppy* rachel ralph randy raymond rebecca reece rhys richard rick ricky riley rita robin* roger
+ronald ronnie rory rose* rosie ross* roy ruby* russell* ruth ryan sally sam samantha samuel sandra sarah savannah* scott sean seth shannon* sharon shaun sheila shirley sidney simon sophia sophie spencer stacey stanley
+stephanie stephen steve steven stuart sue susan suzanne sydney* sylvia tara taylor* teresa terry theo theodore theresa thomas tim timothy tina todd tom tony tracey tracy travis trevor tyler* valerie vanessa vera*
+vicky vincent virginia* vivian walter wayne wendy will* william willow* yvonne zachary zara* mohammed muhammad ahmed ali fatima omar aisha priya raj sanjay anil wei ming yuki hiroshi carlos jose miguel luis pedro sofia*
+giulia marco luca* matteo giovanni francesco chiara pierre jacques francois hans klaus jurgen anja sven bjorn lars ingrid olaf piotr katarzyna agnieszka tomasz dimitri natasha sergei ivan olena oleksandr istvan laszlo zoltan attila
+erzsebet eva* janos ferenc

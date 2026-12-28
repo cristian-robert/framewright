@@ -1,0 +1,6 @@
+/*! {"id":"crossfade","name":"Cross Dissolve","category":"dissolve","desc":"Classic dissolve between two shots","tags":"fade mix","dur":0.5} */
+vec4 transition(vec2 uv){return mix(getFrom(uv),getTo(uv),progress);}
+/*! {"id":"dip","name":"Dip to Colour","category":"dissolve","desc":"Fade out to a colour, then in","tags":"black white fade","params":{"color":{"type":"color","default":"#000000"}},"dur":0.8,"presets":{"white":{"color":"#FFFFFF"},"black":{"color":"#000000"}}} */
+vec4 transition(vec2 uv){vec4 k=vec4(p_color.rgb,1);return progress<.5?mix(getFrom(uv),k,smoothstep(0.,1.,progress*2.)):mix(k,getTo(uv),smoothstep(0.,1.,progress*2.-1.));}
+/*! {"id":"push","name":"Push","category":"slide","desc":"New shot pushes the old one off","tags":"slide move","params":{"angle":{"type":"angle","default":180},"blur":{"type":"float","default":0,"min":0,"max":1,"desc":"Directional blur strength"}},"dur":0.5} */
+vec4 transition(vec2 uv){float a=radians(p_angle);vec2 d=round(vec2(cos(a),sin(a)));vec4 s=vec4(0);int n=p_blur>0.?16:1;float v=4.*progress*(1.-progress)*p_blur*.25;for(int i=0;i<n;i++){vec2 q=uv+d*v*(n>1?(float(i)+hash21(uv*res+float(i)))/float(n)-.5:0.);vec2 u=q-d*progress;s+=all(greaterThanEqual(u,vec2(0)))&&all(lessThanEqual(u,vec2(1)))?getFrom(u):getToM(u+d);}return s/float(n);}

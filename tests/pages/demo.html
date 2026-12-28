@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Potter's desk</title>
+<!-- The page the recorder is tested on: a login, a list to scroll, buttons that react at once, and three strips of 16 black and white fields:
+     the page's clock (steps of 4 ms), how many pictures it has drawn, and the clock at the moment it was last pressed. -->
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; font: 17px/1.5 system-ui; color: #1d2b24; background: #f5f6f1 }
+  #clock { position: fixed; inset: 0 auto auto 0; display: grid; grid-template-columns: repeat(16, 20px); grid-auto-rows: 8px; z-index: 9 }
+  main { max-width: 720px; margin: 0 auto; padding: 44px 20px }
+  input, select { font: inherit; width: 100%; padding: 12px; border: 1px solid #9aa79f; border-radius: 8px; margin: 4px 0 14px }
+  button { font: inherit; font-weight: 600; padding: 14px 22px; border: 0; border-radius: 10px; background: #d22b2b; color: #fff }
+  button.on { background: #18a058 }
+  .pot { height: 230px; margin: 18px 0; padding: 16px; border-radius: 14px; background: #fff; border: 1px solid #dfe3dc }
+  #shelf { height: 220px; overflow-y: auto; border: 1px solid #ccc; border-radius: 14px }
+  #shelf p { padding: 0 16px; height: 44px }
+  #cookies { position: fixed; inset: auto 0 0 0; padding: 18px; background: #222; color: #fff; display: none; z-index: 8 }
+  [hidden] { display: none !important }
+</style>
+<div id="clock"></div>
+<main id="login">
+  <h1>Sign in</h1>
+  <label>Email <input id="mail" type="email"></label>
+  <label>Password <input id="pass" type="password"></label>
+  <button id="go">Sign in</button>
+</main>
+<main id="home" hidden>
+  <p id="news" hidden style="background:#ffe08a;padding:24px">New: a kiln for wood</p>
+  <h1>Glazes</h1>
+  <label>Search <input id="q" placeholder="Name of a glaze"></label>
+  <label>Kiln <select id="kiln"><option value="g">Gas</option><option value="w">Wood</option></select></label>
+  <p id="said"></p>
+  <button id="publish">Publish</button>
+  <button id="later" disabled>Fire</button>
+  <a href="demo.html?tab#in" target="_blank">Open in a new tab</a>
+  <div id="shelf"></div>
+  <div id="pots"></div>
+  <h2>Pricing</h2>
+  <p>A bowl costs 24 lei.</p>
+  <button id="buy">Buy a bowl</button>
+</main>
+<div id="cookies">We use cookies <button id="ok">Accept</button></div>
+<script>
+  const $ = id => document.getElementById(id), T0 = Date.now(), at = new URLSearchParams(location.search);
+  for (let i = 0; i < 48; i++) $('clock').append(document.createElement('i'));
+  const show = [0, 0, 0], since = t => Math.floor((performance.timeOrigin + t - T0) / 4);
+  (function tick() {
+    show[0] = since(performance.now()); show[1]++;
+    if (at.has('slow')) for (const t = performance.now(); performance.now() - t < 60;);
+    [...$('clock').children].forEach((e, i) => e.style.background = show[i >> 4] >> (i & 15) & 1 ? '#fff' : '#000');
+    if (!at.has('still')) requestAnimationFrame(tick);
+  })();
+  addEventListener('pointerdown', e => show[2] = since(e.timeStamp), true);
+  if (at.has('still')) $('clock').remove();
+  const enter = () => { $('login').hidden = true; $('home').hidden = false; scrollTo(0, 0); };
+  if (location.hash === '#in') enter();
+  $('go').onclick = () => { if ($('pass').value === 'kiln-4711' || at.has('any')) enter(); };
+  for (let i = 1; i <= 20; i++) $('shelf').insertAdjacentHTML('beforeend', `<p>Shelf ${i}</p>`);
+  for (let i = 1; i <= +(at.get('pots') || 14); i++) $('pots').insertAdjacentHTML('beforeend', `<div class="pot" style="background:hsl(${i * 47 % 360} 45% 88%)"><h3>Glaze number ${i}</h3></div>`);
+  for (const id of ['publish', 'buy']) $(id).addEventListener('pointerdown', e => e.target.classList.toggle('on'));
+  $('q').oninput = () => $('said').textContent = 'Looking for ' + $('q').value;
+  if (at.has('news')) $('news').hidden = false;
+  if (at.has('cookies')) $('cookies').style.display = 'block';
+  $('ok').onclick = () => $('cookies').style.display = 'none';
+</script>
